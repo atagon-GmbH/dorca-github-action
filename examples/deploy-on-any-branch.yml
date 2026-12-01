@@ -1,0 +1,27 @@
+name: Deploy every new commit
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          name: web-staging
+          type: nodejs:20
+          source: ./
+          startFile: index.js
+          httpPort: 3000

@@ -1,0 +1,49 @@
+name: Deploy a selected commit
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit SHA, branch, or tag to deploy
+        required: true
+      name:
+        description: Resource name
+        required: true
+        default: web
+      type:
+        description: Resource type
+        required: true
+        default: nodejs:20
+      source:
+        description: Source directory
+        required: true
+        default: ./
+      startFile:
+        description: Start file
+        required: false
+        default: index.js
+      httpPort:
+        description: HTTP port
+        required: false
+        default: "3000"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          name: ${{ inputs.name }}
+          type: ${{ inputs.type }}
+          source: ${{ inputs.source }}
+          startFile: ${{ inputs.startFile }}
+          httpPort: ${{ inputs.httpPort }}

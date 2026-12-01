@@ -1,0 +1,43 @@
+name: Deploy staging then production
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging-production
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          name: web-staging
+          type: nodejs:20
+          source: ./
+          startFile: index.js
+          httpPort: 3000
+
+  production:
+    needs: staging
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          name: web-production
+          type: nodejs:20
+          source: ./
+          startFile: index.js
+          httpPort: 3000

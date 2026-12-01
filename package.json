@@ -1,0 +1,6 @@
+{
+  "name": "dorca-cloud-github-action",
+  "private": true,
+  "type": "module",
+  "version": "0.0.3"
+}

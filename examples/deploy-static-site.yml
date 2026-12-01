@@ -1,0 +1,21 @@
+name: Deploy static site
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          name: site
+          type: html
+          source: ./

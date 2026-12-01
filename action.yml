@@ -1,0 +1,76 @@
+name: Deploy to Dorca Cloud
+description: Deploy a single Dorca Cloud resource with the JavaScript SDK.
+author: atagon GmbH
+
+branding:
+  icon: upload-cloud
+  color: purple
+
+inputs:
+  token:
+    description: Dorca Cloud API token, stored as a repository secret.
+    required: true
+  template:
+    description: Template file with exactly one resource. Ignored when name is set.
+    required: false
+    default: template.yaml
+  working-directory:
+    description: Directory that contains the template and the source code to deploy.
+    required: false
+    default: .
+  name:
+    description: Resource name. When set, the resource is built from the other inputs instead of the template file.
+    required: false
+    default: ""
+  type:
+    description: Resource type, for example nodejs:20.
+    required: false
+    default: ""
+  source:
+    description: Path to the source code, relative to working-directory.
+    required: false
+    default: ""
+  startFile:
+    description: Entry point file for the application.
+    required: false
+    default: ""
+  httpPort:
+    description: HTTP port the application listens on.
+    required: false
+    default: ""
+  region:
+    description: Deployment region.
+    required: false
+    default: ""
+  size:
+    description: Application size.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Install Dorca Cloud SDK
+      shell: bash
+      run: |
+        npm install \
+          --prefix "$GITHUB_ACTION_PATH" \
+          --install-links \
+          --no-save \
+          --no-package-lock \
+          --no-audit \
+          --no-fund \
+          "file:$GITHUB_ACTION_PATH/../../sdk" \
+          "js-yaml@^4.1.0"
+
+    - name: Deploy
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        DORCA_INPUTS: ${{ toJSON(inputs) }}
+      run: node "$GITHUB_ACTION_PATH/deploy.js"

@@ -1,0 +1,26 @@
+name: Deploy monorepo app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          working-directory: apps/web
+          name: web
+          type: nodejs:20
+          source: ./
+          startFile: index.js
+          httpPort: 3000

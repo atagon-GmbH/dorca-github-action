@@ -1,0 +1,33 @@
+name: Preview deploy on pull request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+env:
+  # Preview resource names are "<PREVIEW_NAME>-pr-<number>".
+  # Set a repository variable PREVIEW_NAME to override "web".
+  PREVIEW_NAME: ${{ vars.PREVIEW_NAME || 'web' }}
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+        with:
+          token: ${{ secrets.DORCA_TOKEN }}
+          name: ${{ env.PREVIEW_NAME }}-pr-${{ github.event.pull_request.number }}
+          type: nodejs:20
+          source: ./
+          startFile: index.js
+          httpPort: 3000
