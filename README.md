@@ -4,6 +4,8 @@ This action deploys one resource to Dorca Cloud with
 [`dorca-js-sdk`](https://www.npmjs.com/package/dorca-js-sdk). If the deploy
 fails, the job fails too.
 
+Full guide: [Deploy with the GitHub Action](https://dorca.dev/docs/guides/github-action/).
+
 Create an API token in the dashboard and save it as a repository secret named
 `DORCA_TOKEN`.
 
@@ -22,7 +24,8 @@ Resources:
 ```
 
 ```yaml
-- uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+- name: Deploy to Dorca Cloud
+  uses: atagon-GmbH/dorca-github-action@master
   with:
     token: ${{ secrets.DORCA_TOKEN }}
     template: template.yaml
@@ -33,7 +36,8 @@ Resources:
 Set `name` to skip the file and define the resource with the action inputs:
 
 ```yaml
-- uses: atagon-GmbH/atagon-cloud/ciTools/githubAction@master
+- name: Deploy to Dorca Cloud
+  uses: atagon-GmbH/dorca-github-action@master
   with:
     token: ${{ secrets.DORCA_TOKEN }}
     name: web
