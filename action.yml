@@ -60,12 +60,11 @@ runs:
       run: |
         npm install \
           --prefix "$GITHUB_ACTION_PATH" \
-          --install-links \
           --no-save \
           --no-package-lock \
           --no-audit \
           --no-fund \
-          "file:$GITHUB_ACTION_PATH/../../sdk" \
+          "dorca-js-sdk@latest" \
           "js-yaml@^4.1.0"
 
     - name: Deploy

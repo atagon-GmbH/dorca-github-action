@@ -109,7 +109,7 @@ preview resources, so remove them in the dashboard when a pull request closes.
 
 ```bash
 cd ciTools/githubAction
-npm install --install-links --no-save "file:../../sdk" "js-yaml@^4.1.0"
+npm install --no-save "dorca-js-sdk@latest" "js-yaml@^4.1.0"
 cd ../..
 
 # template file
