@@ -67,6 +67,29 @@ async function fetchBuildLogs(cloud, deploymentInfo) {
     return logsResult?.success ? (logsResult.logs ?? []) : undefined;
 }
 
+// The SDK expands nested log markers (such as the Docker build) and returns
+// only new entries. Print every entry with its depth until the deployment ends.
+function streamDeploymentLog(cloud, deploymentId, display) {
+    let headerPrinted = false;
+
+    return cloud.use(deploymentId).onLogChange(({logs}) => {
+        for (const entry of logs ?? []) {
+            if (entry.subElement) continue;
+
+            const text = String(entry.log ?? "").trimEnd();
+            if (!text) continue;
+
+            if (!headerPrinted) {
+                headerPrinted = true;
+                display.log(`\nDeployment log (${deploymentId}):`);
+            }
+
+            const indent = "  ".repeat(entry.depth ?? 0);
+            display.log(`${indent}${entry.isError ? "✗ " : ""}${text}`);
+        }
+    });
+}
+
 async function pollDeployment(cloud, jobId, display, showLiveLog) {
     for (let i = 0; i < MAX_POLLS; i++) {
         await sleep(POLL_INTERVAL_MS);
@@ -90,6 +113,7 @@ async function pollDeployment(cloud, jobId, display, showLiveLog) {
 async function deployResource(cloud, name, resource, display) {
     const deploymentId = newDeploymentId();
     let liveLogShown = false;
+    let logStream = null;
 
     const showLiveLog = deployment => {
         if (liveLogShown || !deployment?.catalogId) return;
@@ -110,8 +134,19 @@ async function deployResource(cloud, name, resource, display) {
         });
         if (!startResult.success) return startResult;
 
+        logStream = streamDeploymentLog(cloud, startResult.jobId, display);
+
         return await pollDeployment(cloud, startResult.jobId, display, showLiveLog);
     } finally {
+        if (logStream) {
+            try {
+                await logStream.reFetch();
+            } catch {
+                // Ignore a failing final log fetch; the deployment result is already known.
+            }
+            logStream.unsubscribe();
+        }
+
         display.stop();
     }
 }
